@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;background:#141313;color:#f3f1ee;font-family:"Sam
 <div id="top"><h1>TizenBrew Store</h1><span id="cnt"></span></div>
 <div id="tabs"></div>
 <div id="grid"><div id="inner"></div></div>
-<div id="bot"><div id="msg">Arrows to move, OK to add. Press Back when done, your new modules show up in TizenBrew.</div><span>Up from the top row picks a category</span></div>
+<div id="bot"><div id="msg">Arrows to move, OK to add. Press Back when done, your new modules show up in TizenBrew.</div><span>Up from the top row picks a category &middot; v1.0.2</span></div>
 <script src="data.js"></script>
 <script>
 (function(){
@@ -45,13 +45,14 @@ var leaving=false;
 function goHome(){
   if(leaving)return;leaving=true;msg("Going back to TizenBrew...");
   try{if(ws)ws.close()}catch(_){}
-  try{tizen.filesystem.resolve("wgt-package",function(d){location.href=d.toURI().replace(/\/$/,"")+"/tizenbrew-ui/dist/index.html"},function(){fallback()},"r");return}catch(_){}
-  fallback();
+  if(history.length>1){history.back();setTimeout(toPackage,800);return}
+  toPackage();
 }
-function fallback(){
-  if(history.length>1){history.back();return}
-  leaving=false;msg("Press the Home button to leave the store.");
+function toPackage(){
+  try{tizen.filesystem.resolve("wgt-package",function(d){location.href=d.toURI().replace(/\/$/,"")+"/tizenbrew-ui/dist/index.html"},function(){stuck()},"r");return}catch(_){}
+  stuck();
 }
+function stuck(){leaving=false;msg("Press the Home button to leave the store.")}
 function connect(){
   try{ws=new WebSocket("ws://127.0.0.1:8081")}catch(e){msg("Could not reach TizenBrew. Open the store from inside TizenBrew.");return}
   ws.onopen=function(){wsOk=true;send({type:4,payload:true});while(queue.length)ws.send(queue.shift())};
