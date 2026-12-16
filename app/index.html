@@ -2,121 +2,301 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Store</title>
+<title>Home</title>
 <style>
-html,body{margin:0;height:100%;background:#141313;color:#f3f1ee;font-family:"Samsung One",Arial,Helvetica,sans-serif;overflow:hidden}
-#top{height:9vh;background:#e4002b;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:0 3vw}
-#top h1{margin:0;font-size:3.4vh;font-weight:800;-webkit-flex:1;flex:1}
-#top span{font-size:2vh}
-#tabs{padding:2vh 3vw 0;white-space:nowrap}
-.tab{display:inline-block;font-size:2.1vh;font-weight:700;padding:1vh 1.6vw;margin-right:.8vw;border-radius:4vh;border:.3vh solid #f3f1ee}
-.tab.on{background:#f3f1ee;color:#141313}
-#grid{position:absolute;top:19vh;left:0;right:0;bottom:7vh;overflow:hidden;padding:0 3vw}
-#inner{position:relative}
-.c{float:left;width:22vw;height:24vh;margin:0 1.4vw 2.4vh 0;background:#1f1d1c;border-radius:1.4vh;padding:2vh 1.2vw;box-sizing:border-box;border:.5vh solid transparent;position:relative}
-.c h3{margin:0 0 1vh;font-size:2.6vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.c p{margin:0;font-size:1.75vh;line-height:1.35;color:#c8c4bf;height:7.2vh;overflow:hidden}
-.c .n{position:absolute;left:1.2vw;right:1.2vw;bottom:5.4vh;font-size:1.6vh;color:#a9a5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.c .b{position:absolute;left:1.2vw;bottom:1.6vh;font-size:1.8vh;font-weight:800;padding:.6vh 1vw;border-radius:.8vh;background:#1f9d49;color:#fff}
-.c .b.in{background:#3b3836;color:#c8c4bf}
-.c .d{position:absolute;right:1.2vw;bottom:2vh;font-size:1.6vh;color:#a9a5a0}
-.c.f{border-color:#f3f1ee;background:#2a2827}
-#bot{position:absolute;bottom:0;left:0;right:0;height:7vh;background:#1f1d1c;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:0 3vw;font-size:2vh;color:#c8c4bf}
-#msg{-webkit-flex:1;flex:1;color:#fff;font-weight:700}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0b0c;color:#f5f5f7;font-family:"SF Pro Display","Samsung One","Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+*{box-sizing:border-box}
+.view{position:absolute;left:0;top:0;width:100%;height:100%;display:none}
+.view.on{display:block}
+
+/* Top shelf */
+#shelf{position:absolute;left:0;top:0;width:100%;height:52vh;overflow:hidden}
+#shelfBg{position:absolute;left:0;top:0;width:100%;height:100%;-webkit-transition:background-color .5s;transition:background-color .5s}
+#shelfShade{position:absolute;left:0;top:0;width:100%;height:100%;background:-webkit-linear-gradient(top,rgba(11,11,12,0) 30%,#0b0b0c 100%);background:linear-gradient(to bottom,rgba(11,11,12,0) 30%,#0b0b0c 100%)}
+#shelfGlyph{position:absolute;right:6vw;top:9vh;width:30vh;height:30vh;border-radius:6vh;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;font-size:15vh;font-weight:700;opacity:.9}
+#shelfGlyph img{width:55%;height:55%}
+#shelfText{position:absolute;left:5vw;bottom:9vh;width:52vw}
+#shelfKicker{font-size:2vh;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-bottom:1vh}
+#shelfTitle{font-size:6.4vh;font-weight:700;letter-spacing:-.01em;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#shelfDesc{font-size:2.4vh;line-height:1.4;opacity:.75;margin-top:1.4vh;max-height:6.8vh;overflow:hidden}
+#clock{position:absolute;right:5vw;top:4vh;font-size:2.6vh;font-weight:600;opacity:.9}
+
+/* Rows */
+#rows{position:absolute;left:0;top:50vh;width:100%;bottom:0;overflow:hidden}
+#rowsInner{position:absolute;left:0;top:0;width:100%;-webkit-transition:-webkit-transform .35s;transition:transform .35s}
+.row{height:24vh;position:relative}
+.rowTitle{position:absolute;left:5vw;top:0;font-size:2.2vh;font-weight:600;color:#a1a1a6}
+.track{position:absolute;left:0;top:4vh;height:20vh;white-space:nowrap;-webkit-transition:-webkit-transform .3s;transition:transform .3s;padding-left:5vw}
+
+.tile{display:inline-block;vertical-align:top;width:13.6vw;margin-right:2vw;position:relative}
+.face{width:13.6vw;height:7.65vw;border-radius:1vw;position:relative;overflow:hidden;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-justify-content:center;justify-content:center;-webkit-transition:-webkit-transform .18s,box-shadow .18s;transition:transform .18s,box-shadow .18s;box-shadow:0 .4vw .8vw rgba(0,0,0,.35)}
+.face .mono{font-size:3.2vw;font-weight:700;letter-spacing:-.02em}
+.face .word{position:absolute;left:0;right:0;bottom:.9vw;text-align:center;font-size:1.05vw;font-weight:600;padding:0 .8vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+.face img{width:3.6vw;height:3.6vw}
+.face .wm{font-weight:700;letter-spacing:-.015em;padding:0 1vw;text-align:center;line-height:1.1;max-height:4.6vw;overflow:hidden}
+.face .gloss{position:absolute;left:0;top:0;right:0;bottom:0;background:-webkit-linear-gradient(top,rgba(255,255,255,.18),rgba(255,255,255,0) 45%);background:linear-gradient(to bottom,rgba(255,255,255,.18),rgba(255,255,255,0) 45%);opacity:0;-webkit-transition:opacity .18s;transition:opacity .18s}
+.label{text-align:center;font-size:1.1vw;font-weight:500;margin-top:1.3vw;opacity:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;-webkit-transition:opacity .18s;transition:opacity .18s}
+.tile.f .face{-webkit-transform:scale(1.14);transform:scale(1.14);box-shadow:0 1.6vw 2.6vw rgba(0,0,0,.7)}
+.tile.f .gloss{opacity:1}
+.tile.f .label{opacity:1}
+
+/* Store */
+#tabs{position:absolute;top:5vh;left:0;width:100%;text-align:center;white-space:nowrap}
+.tab{display:inline-block;font-size:2.3vh;font-weight:600;color:#a1a1a6;padding:1vh 1.6vw;border-radius:4vh;margin:0 .2vw}
+.tab.on{color:#f5f5f7}
+.tab.f{background:#f5f5f7;color:#1d1d1f}
+#storeHead{position:absolute;top:14vh;left:5vw;font-size:4.6vh;font-weight:700}
+#storeCount{position:absolute;top:15.6vh;right:5vw;font-size:2.1vh;color:#a1a1a6}
+#grid{position:absolute;top:23vh;left:0;right:0;bottom:0;overflow:hidden}
+#gridInner{position:absolute;left:5vw;top:2vh;right:3vw;-webkit-transition:-webkit-transform .3s;transition:transform .3s}
+.card{float:left;width:16.4vw;margin:0 2vw 4.2vh 0;height:28vh;position:relative}
+.card .face{width:16.4vw;height:9.2vw}
+.card .label{opacity:1;text-align:left;font-size:1.05vw;font-weight:600;margin-top:1.4vw}
+.card .sub{font-size:.85vw;color:#a1a1a6;margin-top:.35vw;line-height:1.35;height:2.3vw;overflow:hidden}
+.pill{display:inline-block;margin-top:.7vw;font-size:.8vw;font-weight:700;letter-spacing:.04em;padding:.3vw .9vw;border-radius:2vw;background:#2c2c2e;color:#0a84ff}
+.pill.in{color:#a1a1a6}
+.card.f .face{-webkit-transform:scale(1.1);transform:scale(1.1);box-shadow:0 1.4vw 2.4vw rgba(0,0,0,.7)}
+.card.f .gloss{opacity:1}
+.card.f .pill{background:#f5f5f7;color:#1d1d1f}
+
+#toast{position:absolute;left:50%;bottom:6vh;-webkit-transform:translateX(-50%);transform:translateX(-50%);background:rgba(44,44,46,.96);color:#f5f5f7;font-size:2.2vh;font-weight:500;padding:1.6vh 2.4vw;border-radius:3vh;opacity:0;-webkit-transition:opacity .25s;transition:opacity .25s;white-space:nowrap}
+#toast.on{opacity:1}
+#ver{position:absolute;right:1.4vw;bottom:1.2vh;font-size:1.4vh;color:#48484a}
 </style>
 </head>
 <body>
-<div id="top"><h1>TizenBrew Store</h1><span id="cnt"></span></div>
-<div id="tabs"></div>
-<div id="grid"><div id="inner"></div></div>
-<div id="bot"><div id="msg">Arrows to move, OK to add. Press Back when done, your new modules show up in TizenBrew.</div><span>Up from the top row picks a category &middot; v1.0.2</span></div>
+
+<div id="home" class="view on">
+  <div id="shelf">
+    <div id="shelfBg"></div>
+    <div id="shelfGlyph"></div>
+    <div id="shelfShade"></div>
+    <div id="shelfText"><div id="shelfKicker"></div><div id="shelfTitle"></div><div id="shelfDesc"></div></div>
+  </div>
+  <div id="clock"></div>
+  <div id="rows"><div id="rowsInner"></div></div>
+</div>
+
+<div id="store" class="view">
+  <div id="tabs"></div>
+  <div id="storeHead"></div>
+  <div id="storeCount"></div>
+  <div id="grid"><div id="gridInner"></div></div>
+</div>
+
+<div id="toast"></div>
+<div id="ver">v2.0.0</div>
+
 <script src="data.js"></script>
 <script>
 (function(){
+var API="https://tv-apps-farisqdqs-projects.vercel.app/api/apps";
+var PHONE="tv-apps-farisqdqs-projects.vercel.app";
+var SELF="tizenbrewstore";
 var CATS=["All","YouTube","Movies & media","Live TV / IPTV","Twitch","Music","Games","Home screen & dashboards","Tools","Other"];
-var COLS=4;
-var cat=0,idx=0,onTabs=false,items=[],installed={},ws=null,wsOk=false,queue=[];
-function el(id){return document.getElementById(id)}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function fmt(n){return n>=1000?(Math.round(n/100)/10)+"k":String(n)}
-function msg(t){el("msg").textContent=t}
+var COLS=5;
 
-var leaving=false;
-function goHome(){
-  if(leaving)return;leaving=true;msg("Going back to TizenBrew...");
-  try{if(ws)ws.close()}catch(_){}
-  if(history.length>1){history.back();setTimeout(toPackage,800);return}
-  toPackage();
+var view="home";
+var modules=[];          // installed TizenBrew modules (from service)
+var installed={};        // fullName -> 1
+var webApps=[];          // from phone page
+var homeRows=[];         // [{title, items:[...]}]
+var hr=0,hc=[0,0,0];     // home row / col per row
+var cat=0,sIdx=0,onTabs=false,sItems=[];
+var ws=null,wsOk=false,queue=[],pendingLaunch=null;
+
+function el(id){return document.getElementById(id)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+
+/* ---------- look ---------- */
+var BRAND=[
+  [/tizentube|youtube|sofa ?tube|ifimtube/i,"#ff0033","#fff"],
+  [/twitch|twizen/i,"#9146ff","#fff"],
+  [/spotify|tizenfy|spice/i,"#1ed760","#000"],
+  [/jellyfin/i,"#101418","#aa5cc3"],
+  [/kodi/i,"#17b2e7","#fff"],
+  [/stremio/i,"#19133b","#8a5aff"],
+  [/xcloud|xbox/i,"#107c10","#fff"],
+  [/moonlight/i,"#1c1c1e","#e8e8ed"],
+  [/home assistant/i,"#18bcf2","#fff"],
+  [/immich/i,"#f5f5f7","#4250af"],
+  [/bili/i,"#00a1d6","#fff"],
+  [/iptv|xtream|tv$/i,"#1c1c1e","#f5f5f7"],
+  [/store/i,"#f5f5f7","#1d1d1f"]
+];
+var PALETTE=[["#1c1c1e","#f5f5f7"],["#f5f5f7","#1d1d1f"],["#b4252c","#fff"],["#245f45","#fff"],["#c9752a","#fff"],["#33435c","#fff"],["#5b3b2f","#fff"],["#3a3a3c","#ffd60a"]];
+function hash(s){var h=0;s=String(s);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
+function colors(name){for(var i=0;i<BRAND.length;i++)if(BRAND[i][0].test(name))return [BRAND[i][1],BRAND[i][2]];return PALETTE[hash(name)%PALETTE.length]}
+function host(u){var m=/^https?:\/\/([^\/?#]+)/i.exec(u||"");return m?m[1]:""}
+function mono(name){var w=String(name).replace(/[^A-Za-z0-9 ]/g," ").split(/\s+/);var s="";for(var i=0;i<w.length&&s.length<2;i++)if(w[i])s+=w[i].charAt(0);return (s||"?").toUpperCase()}
+function face(item,big){
+  var c=colors(item.name),h,n=String(item.name),fs=n.length<=7?2.3:n.length<=11?1.8:n.length<=16?1.45:1.2;
+  if(big)fs=fs*1.2;
+  var word='<span class="wm" style="font-size:'+fs+'vw">'+esc(n)+'</span>';
+  if(item.icon)h='<img src="'+esc(item.icon)+'" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'block\'"><span class="wm" style="display:none;font-size:'+fs+'vw">'+esc(n)+'</span>';
+  else h=word;
+  return '<div class="face" style="background:'+c[0]+';color:'+c[1]+'">'+h+'<div class="gloss"></div></div>';
 }
-function toPackage(){
-  try{tizen.filesystem.resolve("wgt-package",function(d){location.href=d.toURI().replace(/\/$/,"")+"/tizenbrew-ui/dist/index.html"},function(){stuck()},"r");return}catch(_){}
-  stuck();
-}
-function stuck(){leaving=false;msg("Press the Home button to leave the store.")}
+function favicon(u){var h=host(u);return h?"https://www.google.com/s2/favicons?sz=128&domain="+encodeURIComponent(h):""}
+
+var tt=null;
+function toast(t){var e=el("toast");e.textContent=t;e.className="on";clearTimeout(tt);tt=setTimeout(function(){e.className=""},3200)}
+
+function tick(){var d=new Date(),h=d.getHours(),m=d.getMinutes();var ap=h>=12?"PM":"AM";h=h%12||12;el("clock").textContent=h+":"+(m<10?"0":"")+m+" "+ap}
+tick();setInterval(tick,15000);
+
+/* ---------- TizenBrew service ---------- */
 function connect(){
-  try{ws=new WebSocket("ws://127.0.0.1:8081")}catch(e){msg("Could not reach TizenBrew. Open the store from inside TizenBrew.");return}
-  ws.onopen=function(){wsOk=true;send({type:4,payload:true});while(queue.length)ws.send(queue.shift())};
+  try{ws=new WebSocket("ws://127.0.0.1:8081")}catch(e){return}
+  ws.onopen=function(){wsOk=true;ws.send(JSON.stringify({type:4,payload:true}));while(queue.length)ws.send(queue.shift())};
   ws.onmessage=function(ev){
     var d;try{d=JSON.parse(ev.data)}catch(e){return}
-    if(d.type===4&&d.payload){installed={};for(var i=0;i<d.payload.length;i++)installed[d.payload[i].fullName]=1;draw()}
+    if(d.type===4&&d.payload){
+      modules=[];installed={};
+      for(var i=0;i<d.payload.length;i++){var m=d.payload[i];installed[m.fullName]=1;if(m.fullName.indexOf(SELF)===-1&&m.appPath)modules.push(m)}
+      buildHome();if(view==="store")drawStore();
+    }
+    if(d.type===5&&pendingLaunch){var p=pendingLaunch;pendingLaunch=null;location.href=p}
   };
   ws.onclose=function(){wsOk=false;ws=null};
   ws.onerror=function(){wsOk=false};
 }
 function send(o){var s=JSON.stringify(o);if(ws&&wsOk)ws.send(s);else{queue.push(s);if(!ws)connect()}}
 
-function list(){
-  var out=[];for(var i=0;i<STORE.length;i++){if(cat===0||STORE[i].c===CATS[cat])out.push(STORE[i])}
-  return out;
+function launchModule(m){
+  try{for(var i=0;i<(m.keys||[]).length;i++)tizen.tvinputdevice.registerKey(m.keys[i])}catch(e){}
+  send({type:5,payload:m});
+  toast("Opening "+m.appName+"...");
+  if(m.evaluateScriptOnDocumentStart){pendingLaunch=m.appPath;setTimeout(function(){if(pendingLaunch){var p=pendingLaunch;pendingLaunch=null;location.href=p}},6000)}
+  else setTimeout(function(){location.href=m.appPath},150);
 }
-function drawTabs(){
-  var h="";for(var i=0;i<CATS.length;i++)h+='<span class="tab'+(i===cat?" on":"")+'" id="t'+i+'">'+esc(CATS[i])+'</span>';
-  el("tabs").innerHTML=h;
-  var t=el("t"+cat);if(t)t.style.outline=onTabs?".5vh solid #1f9d49":"none";
-  var tabs=el("tabs");var off=t.offsetLeft+t.offsetWidth-tabs.clientWidth+60;tabs.scrollLeft=off>0?off:0;
+
+/* ---------- web apps from phone ---------- */
+function loadWebApps(){
+  try{var c=localStorage.getItem("webApps");if(c)webApps=JSON.parse(c)||[]}catch(e){}
+  var x=new XMLHttpRequest();
+  x.open("GET",API+"?t="+(+new Date()),true);
+  x.timeout=8000;
+  x.onload=function(){try{var l=JSON.parse(x.responseText);if(l&&l.length!==undefined){webApps=l;try{localStorage.setItem("webApps",x.responseText)}catch(e){}buildHome()}}catch(e){}};
+  x.send();
 }
-function draw(){
-  items=list();if(idx>=items.length)idx=items.length-1;if(idx<0)idx=0;
+
+/* ---------- home ---------- */
+function buildHome(){
+  var apps=[];
+  for(var i=0;i<modules.length;i++){var m=modules[i];apps.push({kind:"mod",name:m.appName||m.name,desc:m.description||"",mod:m,icon:m.packageType==="mods"?favicon(m.appPath):""})}
+  apps.push({kind:"store",name:"Store",desc:"Browse TizenBrew apps and add them with one press."});
+  var web=[];
+  for(var j=0;j<webApps.length;j++){var w=webApps[j];web.push({kind:"web",name:w.name,desc:host(w.url),url:w.url,icon:favicon(w.url)})}
+  web.push({kind:"addweb",name:"Add a site",desc:"On your phone, go to "+PHONE+" and add any site. It shows up here."});
+  homeRows=[{title:"Apps",items:apps},{title:"Web Apps",items:web}];
+  for(var r=0;r<homeRows.length;r++)if(hc[r]>=homeRows[r].items.length)hc[r]=homeRows[r].items.length-1;
+  drawHome();
+}
+function drawHome(){
   var h="";
-  for(var i=0;i<items.length;i++){
-    var x=items[i],key="npm/"+x.n,ins=installed[key];
-    h+='<div class="c'+(i===idx&&!onTabs?" f":"")+'" id="c'+i+'"><h3>'+esc(x.a)+'</h3><p>'+esc(x.w)+'</p><div class="n">'+esc(x.n)+'</div>'+
-       '<span class="b'+(ins?" in":"")+'">'+(ins?"Added":"Add")+'</span><span class="d">'+fmt(x.d)+' / mo</span></div>';
+  for(var r=0;r<homeRows.length;r++){
+    var row=homeRows[r];
+    h+='<div class="row"><div class="rowTitle">'+esc(row.title)+'</div><div class="track" id="tr'+r+'">';
+    for(var i=0;i<row.items.length;i++){
+      var it=row.items[i],f=(r===hr&&i===hc[r]);
+      var fc=it.kind==="store"?'<div class="face" style="background:#f5f5f7;color:#1d1d1f"><span class="wm" style="font-size:2.3vw">Store</span><div class="gloss"></div></div>':
+             it.kind==="addweb"?'<div class="face" style="background:#2c2c2e;color:#a1a1a6"><span class="mono" style="font-weight:300">+</span><div class="gloss"></div></div>':face(it);
+      h+='<div class="tile'+(f?" f":"")+'">'+fc+'</div>';
+    }
+    h+='</div></div>';
   }
-  el("inner").innerHTML=h;
-  el("cnt").textContent=items.length+" modules";
-  drawTabs();
-  var c=el("c"+idx),g=el("grid");
-  if(c){var top=c.offsetTop-(g.clientHeight-c.offsetHeight)/2;el("inner").style.top=(-Math.max(0,top))+"px"}
+  el("rowsInner").innerHTML=h;
+  for(var k=0;k<homeRows.length;k++){var shift=Math.max(0,hc[k]-4);var tr=el("tr"+k);var px=-shift*(window.innerWidth*0.156);tr.style.webkitTransform="translateX("+px+"px)";tr.style.transform="translateX("+px+"px)"}
+  var ry=hr>0?-(hr-0)*window.innerHeight*0.24+window.innerHeight*0.0:0;
+  ry=hr>=1?-window.innerHeight*0.0:0;
+  shelf();
 }
-function add(){
-  var x=items[idx];if(!x)return;var key="npm/"+x.n;
-  if(installed[key]){msg(x.a+" is already in TizenBrew.");return}
+function shelf(){
+  var it=homeRows[hr]&&homeRows[hr].items[hc[hr]];if(!it)return;
+  var c=it.kind==="store"?["#f5f5f7","#1d1d1f"]:it.kind==="addweb"?["#2c2c2e","#a1a1a6"]:colors(it.name);
+  el("shelfBg").style.backgroundColor=c[0];
+  el("shelfBg").style.opacity=(c[0]==="#f5f5f7")?".28":".55";
+  var g=el("shelfGlyph");g.style.background=c[0];g.style.color=c[1];
+  g.innerHTML=it.icon?'<img src="'+esc(it.icon)+'">':esc(it.kind==="store"?"S":it.kind==="addweb"?"+":mono(it.name));
+  el("shelfKicker").textContent=it.kind==="web"||it.kind==="addweb"?"Web App":it.kind==="store"?"TizenBrew":"App";
+  el("shelfTitle").textContent=it.name;
+  el("shelfDesc").textContent=it.desc||"";
+}
+function openHome(){
+  var it=homeRows[hr]&&homeRows[hr].items[hc[hr]];if(!it)return;
+  if(it.kind==="mod")launchModule(it.mod);
+  else if(it.kind==="web"){toast("Opening "+it.name+"...");setTimeout(function(){location.href=it.url},150)}
+  else if(it.kind==="store")showStore();
+  else if(it.kind==="addweb")toast("On your phone: "+PHONE);
+}
+
+/* ---------- store ---------- */
+function showStore(){view="store";el("home").className="view";el("store").className="view on";send({type:4,payload:true});drawStore()}
+function showHome(){view="home";el("store").className="view";el("home").className="view on";drawHome()}
+function storeList(){var o=[];for(var i=0;i<STORE.length;i++)if(cat===0||STORE[i].c===CATS[cat])o.push(STORE[i]);return o}
+function fmt(n){return n>=1000?(Math.round(n/100)/10)+"K":String(n)}
+function drawStore(){
+  sItems=storeList();if(sIdx>=sItems.length)sIdx=sItems.length-1;if(sIdx<0)sIdx=0;
+  var t="";for(var i=0;i<CATS.length;i++)t+='<span class="tab'+(i===cat?" on":"")+(i===cat&&onTabs?" f":"")+'">'+esc(CATS[i])+'</span>';
+  el("tabs").innerHTML=t;
+  el("storeHead").textContent=CATS[cat]==="All"?"All Apps":CATS[cat];
+  el("storeCount").textContent=sItems.length+" apps";
+  var h="";
+  for(var j=0;j<sItems.length;j++){
+    var x=sItems[j],ins=installed["npm/"+x.n];
+    h+='<div class="card'+(j===sIdx&&!onTabs?" f":"")+'">'+face({name:x.a},1)+'<div class="label">'+esc(x.a)+'</div><div class="sub">'+esc(x.w)+'</div><span class="pill'+(ins?" in":"")+'">'+(ins?"ADDED":"GET")+'</span></div>';
+  }
+  el("gridInner").innerHTML=h;
+  var row=Math.floor(sIdx/COLS),y=-Math.max(0,row-1)*window.innerHeight*0.322;
+  el("gridInner").style.webkitTransform="translateY("+y+"px)";el("gridInner").style.transform="translateY("+y+"px)";
+}
+function getApp(){
+  var x=sItems[sIdx];if(!x)return;var key="npm/"+x.n;
+  if(installed[key]){toast(x.a+" is already added. Open it from Home.");return}
   send({type:10,payload:{action:"add",module:key}});
-  installed[key]=1;draw();
-  msg("Added "+x.a+". Press Back to go to TizenBrew and open it.");
+  installed[key]=1;drawStore();toast("Added "+x.a+". It'll be on Home.");
   setTimeout(function(){send({type:4,payload:true})},1500);
 }
+
+/* ---------- keys ---------- */
 document.addEventListener("keydown",function(e){
   var k=e.keyCode;
-  if(k===10009||k===8||k===27){e.preventDefault();goHome();return}
-  if(onTabs){
-    if(k===37&&cat>0){cat--;idx=0;draw()}
-    else if(k===39&&cat<CATS.length-1){cat++;idx=0;draw()}
-    else if(k===40||k===13){onTabs=false;draw()}
-    e.preventDefault();return;
+  var back=(k===10009||k===8||k===27);
+  if(back){
+    e.preventDefault();
+    if(view==="store"){showHome()}
+    else toast("You're home. Press the Home button on the remote to leave.");
+    return;
   }
-  if(k===37){if(idx%COLS>0)idx--}
-  else if(k===39){if(idx%COLS<COLS-1&&idx<items.length-1)idx++}
-  else if(k===38){if(idx>=COLS)idx-=COLS;else onTabs=true}
-  else if(k===40){if(idx+COLS<items.length)idx+=COLS;else if(Math.floor(idx/COLS)<Math.floor((items.length-1)/COLS))idx=items.length-1}
-  else if(k===13){add();e.preventDefault();return}
+  if(view==="home"){
+    var row=homeRows[hr];if(!row)return;
+    if(k===37){if(hc[hr]>0)hc[hr]--}
+    else if(k===39){if(hc[hr]<row.items.length-1)hc[hr]++}
+    else if(k===38){if(hr>0)hr--}
+    else if(k===40){if(hr<homeRows.length-1)hr++}
+    else if(k===13){e.preventDefault();openHome();return}
+    else return;
+    e.preventDefault();drawHome();return;
+  }
+  if(onTabs){
+    if(k===37&&cat>0){cat--;sIdx=0}
+    else if(k===39&&cat<CATS.length-1){cat++;sIdx=0}
+    else if(k===40||k===13){onTabs=false}
+    else return;
+    e.preventDefault();drawStore();return;
+  }
+  if(k===37){if(sIdx%COLS>0)sIdx--}
+  else if(k===39){if(sIdx%COLS<COLS-1&&sIdx<sItems.length-1)sIdx++}
+  else if(k===38){if(sIdx>=COLS)sIdx-=COLS;else onTabs=true}
+  else if(k===40){if(sIdx+COLS<sItems.length)sIdx+=COLS;else if(Math.floor(sIdx/COLS)<Math.floor((sItems.length-1)/COLS))sIdx=sItems.length-1}
+  else if(k===13){e.preventDefault();getApp();return}
   else return;
-  e.preventDefault();draw();
+  e.preventDefault();drawStore();
 });
-draw();connect();
+
+buildHome();connect();loadWebApps();
 })();
 </script>
 </body>
 </html>
-

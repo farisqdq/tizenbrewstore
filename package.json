@@ -1,9 +1,9 @@
 {
   "name": "tizenbrew-store",
-  "version": "1.0.2",
-  "description": "An app store for TizenBrew. Browse modules on the TV and add them with one press.",
+  "version": "2.0.0",
+  "description": "Apple TV style home screen for TizenBrew: your apps, your own web apps, and a store to add more.",
   "packageType": "app",
-  "appName": "Store",
+  "appName": "Home",
   "appPath": "app/index.html",
   "keys": [],
   "license": "MIT",
