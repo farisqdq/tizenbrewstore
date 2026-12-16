@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV Apps</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#141313;color:#f3f1ee;font:16px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+header{background:#e4002b;padding:16px 18px}
+header h1{margin:0;font-size:20px;font-weight:800}
+header p{margin:4px 0 0;font-size:13px;color:#ffd9df}
+main{padding:18px;max-width:560px;margin:0 auto}
+label{display:block;font-size:13px;color:#c8c4bf;margin:14px 0 6px}
+input{width:100%;padding:12px;border-radius:8px;border:1px solid #3b3836;background:#1f1d1c;color:#f3f1ee;font-size:16px}
+button{font:inherit;border:0;border-radius:8px;cursor:pointer}
+.add{margin-top:14px;width:100%;padding:13px;background:#1f9d49;color:#fff;font-weight:700}
+h2{font-size:15px;margin:28px 0 10px;color:#c8c4bf;font-weight:700}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:8px;background:#1f1d1c;border-radius:8px;padding:10px 10px 10px 14px;margin-bottom:8px}
+li .t{flex:1;min-width:0}
+li b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li small{display:block;color:#a9a5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+li button{background:#2a2827;color:#f3f1ee;padding:8px 10px}
+li button.x{background:#3a1b1f;color:#ff9aa8}
+#msg{min-height:20px;margin-top:10px;font-size:14px;color:#9fe0b4}
+#msg.err{color:#ff9aa8}
+.empty{color:#a9a5a0;font-size:14px}
+#pinbox{display:none}
+</style>
+</head>
+<body>
+<header><h1>TV Apps</h1><p>Sites you add here show up on your TV's Home screen under Web Apps.</p></header>
+<main>
+  <div id="pinbox">
+    <label for="pin">PIN</label>
+    <input id="pin" inputmode="numeric" autocomplete="off">
+    <button class="add" id="pinok">Unlock</button>
+  </div>
+  <div id="editor" style="display:none">
+    <label for="name">Name</label>
+    <input id="name" placeholder="e.g. Pluto TV" autocomplete="off">
+    <label for="url">Link</label>
+    <input id="url" placeholder="pluto.tv" inputmode="url" autocomplete="off" autocapitalize="off">
+    <button class="add" id="add">Add to TV</button>
+  </div>
+  <div id="msg"></div>
+  <h2>On your TV</h2>
+  <ul id="list"><li class="empty">Loading...</li></ul>
+</main>
+<script>
+var pin = '';
+try { pin = localStorage.getItem('tvpin') || ''; } catch (e) {}
+var $ = function (id) { return document.getElementById(id); };
+
+function say(t, bad) { $('msg').textContent = t; $('msg').className = bad ? 'err' : ''; }
+
+function render(list) {
+  var ul = $('list'); ul.innerHTML = '';
+  if (!list.length) { ul.innerHTML = '<li class="empty">Nothing yet. Add a site above.</li>'; return; }
+  list.forEach(function (a, i) {
+    var li = document.createElement('li');
+    li.innerHTML = '<div class="t"><b></b><small></small></div>';
+    li.querySelector('b').textContent = a.name;
+    li.querySelector('small').textContent = a.url;
+    if (pin) {
+      [['↑', 'up', i > 0], ['↓', 'down', i < list.length - 1]].forEach(function (m) {
+        if (!m[2]) return;
+        var b = document.createElement('button'); b.textContent = m[0];
+        b.onclick = function () { send({ action: 'move', id: a.id, dir: m[1] }); };
+        li.appendChild(b);
+      });
+      var x = document.createElement('button'); x.className = 'x'; x.textContent = 'Remove';
+      x.onclick = function () { if (confirm('Remove ' + a.name + ' from the TV?')) send({ action: 'remove', id: a.id }, 'Removed.'); };
+      li.appendChild(x);
+    }
+    ul.appendChild(li);
+  });
+}
+
+function send(body, ok) {
+  body.pin = pin;
+  return fetch('/api/apps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+    .then(function (res) {
+      if (!res.ok) { say(res.d.error || 'Something went wrong.', true); if (res.d.error === 'Wrong PIN') lock(); return false; }
+      render(res.d); if (ok) say(ok); return true;
+    })
+    .catch(function () { say('No connection. Try again.', true); return false; });
+}
+
+function lock() { pin = ''; try { localStorage.removeItem('tvpin'); } catch (e) {} $('pinbox').style.display = 'block'; $('editor').style.display = 'none'; }
+function unlock() { $('pinbox').style.display = 'none'; $('editor').style.display = 'block'; }
+
+$('pinok').onclick = function () {
+  pin = $('pin').value.trim();
+  send({ action: 'check' }).then(function (ok) {
+    if (ok) { try { localStorage.setItem('tvpin', pin); } catch (e) {} unlock(); say(''); }
+  });
+};
+$('add').onclick = function () {
+  var n = $('name').value.trim(), u = $('url').value.trim();
+  if (!n || !u) { say('Fill in a name and a link.', true); return; }
+  send({ action: 'add', name: n, url: u }, 'Added. Reopen the Store on the TV to see it.').then(function (ok) {
+    if (ok) { $('name').value = ''; $('url').value = ''; }
+  });
+};
+
+if (pin) unlock(); else lock();
+fetch('/api/apps').then(function (r) { return r.json(); }).then(render).catch(function () { say('Could not load the list.', true); });
+</script>
+</body>
+</html>

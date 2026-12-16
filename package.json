@@ -10,5 +10,8 @@
   "keywords": [
     "tizenbrew",
     "tizenbrew-module"
-  ]
+  ],
+  "dependencies": {
+    "@vercel/blob": "^1.0.0"
+  }
 }
