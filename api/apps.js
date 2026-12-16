@@ -1,27 +1,42 @@
-const { put, head } = require('@vercel/blob');
+const { put, list, del } = require('@vercel/blob');
 
-const KEY = 'apps.json';
+// Every save gets a new file name, so reads never hit a stale cached copy.
+async function latest() {
+  const r = await list({ prefix: 'apps/' });
+  const blobs = (r.blobs || []).sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
+  return blobs;
+}
 
 async function load() {
   try {
-    const meta = await head(KEY);
-    const r = await fetch(meta.url + '?t=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) return [];
-    const list = await r.json();
-    return Array.isArray(list) ? list : [];
+    const blobs = await latest();
+    if (blobs.length) {
+      const r = await fetch(blobs[0].url, { cache: 'no-store' });
+      if (r.ok) { const l = await r.json(); return Array.isArray(l) ? l : []; }
+    }
+    // older single-file storage
+    const legacy = await list({ prefix: 'apps.json' });
+    if (legacy.blobs && legacy.blobs[0]) {
+      const r = await fetch(legacy.blobs[0].url + '?t=' + Date.now(), { cache: 'no-store' });
+      if (r.ok) { const l = await r.json(); return Array.isArray(l) ? l : []; }
+    }
+    return [];
   } catch (e) {
     return [];
   }
 }
 
-async function save(list) {
-  await put(KEY, JSON.stringify(list), {
+async function save(items) {
+  await put('apps/' + Date.now() + '.json', JSON.stringify(items), {
     access: 'public',
     addRandomSuffix: false,
-    allowOverwrite: true,
-    contentType: 'application/json',
-    cacheControlMaxAge: 60
+    contentType: 'application/json'
   });
+  try {
+    const blobs = await latest();
+    const old = blobs.slice(3).map(b => b.url);
+    if (old.length) await del(old);
+  } catch (e) {}
 }
 
 function cleanUrl(u) {
