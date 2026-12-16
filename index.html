@@ -57,9 +57,17 @@ input[type=file]{display:none}
 .sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
 .sw span{position:absolute;inset:0;border-radius:16px;background:#e9e9ea;transition:background .2s}
 @media (prefers-color-scheme:dark){.sw span{background:#39393d}}
-.sw span::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.sw span::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .22s cubic-bezier(.2,.8,.2,1),width .16s ease-out}
 .sw input:checked+span{background:var(--green)}
 .sw input:checked+span::after{transform:translateX(20px)}
+/* squash: knob stretches while it travels, then lands round */
+.sw.moving span::after{width:37px}
+.sw.moving input:checked+span::after{transform:translateX(10px)}
+/* hold to confirm */
+.hold{position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.hold::before{content:"";position:absolute;inset:0;background:currentColor;opacity:.16;transform:scaleX(0);transform-origin:left;transition:transform .2s ease-out;pointer-events:none}
+.hold.holding::before{transform:scaleX(1);transition:transform .8s linear}
+@media (prefers-reduced-motion:reduce){.sw span::after,.hold::before,.hold.holding::before{transition:none}}
 /* swatches */
 .swatches{display:flex;flex-wrap:wrap;gap:12px;padding:12px 16px}
 .sq{width:36px;height:36px;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;flex:none}
@@ -283,6 +291,40 @@ input[type=file]{display:none}
     inst.forEach(function (a) { box.appendChild(makeRow(a.key, a.name, '').row); });
   }
 
+  /* press-and-hold (~800ms) to confirm a destructive action; Enter/Space work too */
+  function holdToConfirm(btn, fn, label) {
+    var timer = null;
+    btn.classList.add('hold');
+    btn.setAttribute('aria-label', 'Hold to ' + label);
+    btn.title = 'Press and hold to ' + label;
+    function start() {
+      if (timer || btn.disabled) return;
+      btn.classList.add('holding');
+      timer = setTimeout(function () { timer = null; btn.classList.remove('holding'); fn(); }, 800);
+    }
+    function cancel() {
+      if (timer) { clearTimeout(timer); timer = null; }
+      btn.classList.remove('holding');
+    }
+    btn.addEventListener('pointerdown', function (e) { if (e.button === 0 || e.pointerType !== 'mouse') start(); });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) { btn.addEventListener(t, cancel); });
+    btn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (!e.repeat) start(); }
+    });
+    btn.addEventListener('keyup', cancel);
+    btn.addEventListener('blur', cancel);
+    btn.addEventListener('click', function (e) { e.preventDefault(); });
+  }
+
+  /* switch knob squash */
+  document.addEventListener('change', function (e) {
+    var sw = e.target && e.target.closest && e.target.closest('.sw');
+    if (!sw) return;
+    sw.classList.add('moving');
+    setTimeout(function () { sw.classList.remove('moving'); }, 140);
+  });
+
   function renderWeb() {
     var box = $('weblist');
     box.textContent = '';
@@ -301,9 +343,7 @@ input[type=file]{display:none}
       var x = document.createElement('button');
       x.className = 'btn red';
       x.textContent = 'Remove';
-      x.onclick = function () {
-        if (confirm('Remove ' + a.name + ' from the TV?')) sendApps({ action: 'remove', id: a.id }, 'Removed.');
-      };
+      holdToConfirm(x, function () { sendApps({ action: 'remove', id: a.id }, 'Removed.'); }, 'remove ' + a.name);
       r.acts.appendChild(x);
       box.appendChild(r.row);
     });
@@ -389,7 +429,7 @@ input[type=file]{display:none}
     if (!isHttps(u)) { say('Paste a link that starts with https://', true); return; }
     setWallpaper(u).then(function () { $('wplink').value = ''; });
   };
-  $('wprm').onclick = function () { setWallpaper(''); };
+  holdToConfirm($('wprm'), function () { setWallpaper(''); }, 'remove wallpaper');
 
   /* ---------- sheet ---------- */
   function buildSwatches() {
