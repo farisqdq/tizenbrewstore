@@ -85,7 +85,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0b0c;col
 </div>
 
 <div id="toast"></div>
-<div id="ver">v2.0.0</div>
+<div id="ver">v2.1.0</div>
 
 <script src="https://tv-apps-farisqdqs-projects.vercel.app/tv/data.js"></script>
 <script>
@@ -167,9 +167,50 @@ function launchModule(m){
   try{for(var i=0;i<(m.keys||[]).length;i++)tizen.tvinputdevice.registerKey(m.keys[i])}catch(e){}
   send({type:5,payload:m});
   toast("Opening "+m.appName+"...");
+  var origin=location.protocol+"//"+location.host;
+  if(m.packageType==="app"&&m.appPath&&m.appPath.indexOf(origin+"/")===0){openWrapped(m);return}
   if(m.evaluateScriptOnDocumentStart){pendingLaunch=m.appPath;setTimeout(function(){if(pendingLaunch){var p=pendingLaunch;pendingLaunch=null;location.href=p}},6000)}
   else setTimeout(function(){location.href=m.appPath},150);
 }
+
+/* Open an app module inside Home so its "quit" comes back here */
+var frame=null;
+var SHIM='<script>(function(){var P=parent;function home(){try{P.__closeApp()}catch(e){}}try{history.replaceState(null,"",P.__appPath)}catch(e){}'+
+ 'try{if(P.webapis)window.webapis=P.webapis}catch(e){}'+
+ 'try{var T=P.tizen;if(T){var app={};for(var k in T.application)app[k]=T.application[k];'+
+ 'app.getCurrentApplication=function(){var a=T.application.getCurrentApplication(),o={};for(var k in a)o[k]=a[k];o.exit=home;o.hide=home;return o};'+
+ 'var t={};for(var j in T)t[j]=T[j];t.application=app;window.tizen=t}}catch(e){}'+
+ 'try{window.close=home}catch(e){}'+
+ 'var n=0;document.addEventListener("keydown",function(e){if(e.keyCode===10009){n++;if(n>=4){e.preventDefault();e.stopPropagation();home()}}},true);'+
+ 'document.addEventListener("keyup",function(e){if(e.keyCode===10009)n=0},true);'+
+ '})();<\/script>';
+function openWrapped(m){
+  var x=new XMLHttpRequest();
+  x.open("GET",m.appPath,true);x.timeout=15000;
+  x.onload=function(){
+    if(x.status!==200){location.href=m.appPath;return}
+    var html=x.responseText,dir=m.appPath.replace(/[^\/]*$/,"");
+    var head='<base href="'+dir+'">'+SHIM;
+    if(/<head[^>]*>/i.test(html))html=html.replace(/<head[^>]*>/i,function(t){return t+head});
+    else html=head+html;
+    frame=document.createElement("iframe");
+    frame.setAttribute("style","position:fixed;left:0;top:0;width:100%;height:100%;border:0;z-index:50;background:#000");
+    frame.setAttribute("allowfullscreen","true");
+    document.body.appendChild(frame);
+    var w=frame.contentWindow;window.__appPath=m.appPath;
+    var d=w.document;d.open();d.write(html);d.close();
+    try{w.focus()}catch(e){}
+    el("toast").className="";
+  };
+  x.onerror=x.ontimeout=function(){location.href=m.appPath};
+  x.send();
+}
+window.__closeApp=function(){
+  if(!frame)return;
+  try{frame.parentNode.removeChild(frame)}catch(e){}
+  frame=null;try{window.focus()}catch(e){}
+  send({type:4,payload:true});drawHome();
+};
 
 /* ---------- web apps from phone ---------- */
 function loadWebApps(){
@@ -261,6 +302,7 @@ function getApp(){
 
 /* ---------- keys ---------- */
 document.addEventListener("keydown",function(e){
+  if(frame)return;
   var k=e.keyCode;
   var back=(k===10009||k===8||k===27);
   if(back){
