@@ -51,7 +51,12 @@ module.exports = async (req, res) => {
 
   const list = await load();
 
-  if (body.action === 'add') {
+  if (body.action === 'addModule') {
+    let m = String(body.module || '').trim().replace(/^https?:\/\/(www\.)?github\.com\//i, 'gh/').replace(/\.git$/, '').replace(/\/$/, '');
+    if (!/^(npm|gh)\//.test(m)) m = (m.indexOf('/') > 0 && m.charAt(0) !== '@') ? 'gh/' + m : 'npm/' + m;
+    if (!/^(npm|gh)\/[A-Za-z0-9@._\/-]{2,120}$/.test(m)) return res.status(400).json({ error: 'That does not look like a module name' });
+    list.push({ id: Date.now().toString(36), kind: 'module', name: m.replace(/^(npm|gh)\//, ''), module: m });
+  } else if (body.action === 'add') {
     const name = String(body.name || '').trim().slice(0, 40);
     const url = cleanUrl(body.url);
     if (!name || !url) return res.status(400).json({ error: 'Name and a valid link are needed' });

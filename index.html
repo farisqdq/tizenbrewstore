@@ -30,7 +30,7 @@ li button.x{background:#3a1b1f;color:#ff9aa8}
 </style>
 </head>
 <body>
-<header><h1>TV Apps</h1><p>Sites you add here show up on your TV's Home screen under Web Apps.</p></header>
+<header><h1>TV Apps</h1><p>Sites and apps you add here show up on your TV's Home screen.</p></header>
 <main>
   <div id="pinbox">
     <label for="pin">PIN</label>
@@ -42,7 +42,11 @@ li button.x{background:#3a1b1f;color:#ff9aa8}
     <input id="name" placeholder="e.g. Pluto TV" autocomplete="off">
     <label for="url">Link</label>
     <input id="url" placeholder="pluto.tv" inputmode="url" autocomplete="off" autocapitalize="off">
-    <button class="add" id="add">Add to TV</button>
+    <button class="add" id="add">Add site to TV</button>
+    <h2>Add a TizenBrew app by name</h2>
+    <label for="mod">npm name or GitHub user/repo</label>
+    <input id="mod" placeholder="@foxreis/tizentube  or  someone/their-repo" autocomplete="off" autocapitalize="off">
+    <button class="add" id="addmod">Add app to TV</button>
   </div>
   <div id="msg"></div>
   <h2>On your TV</h2>
@@ -62,7 +66,7 @@ function render(list) {
     var li = document.createElement('li');
     li.innerHTML = '<div class="t"><b></b><small></small></div>';
     li.querySelector('b').textContent = a.name;
-    li.querySelector('small').textContent = a.url;
+    li.querySelector('small').textContent = a.kind === 'module' ? 'App: ' + a.module : a.url;
     if (pin) {
       [['↑', 'up', i > 0], ['↓', 'down', i < list.length - 1]].forEach(function (m) {
         if (!m[2]) return;
@@ -104,6 +108,12 @@ $('add').onclick = function () {
   send({ action: 'add', name: n, url: u }, 'Added. Reopen the Store on the TV to see it.').then(function (ok) {
     if (ok) { $('name').value = ''; $('url').value = ''; }
   });
+};
+
+$('addmod').onclick = function () {
+  var m = $('mod').value.trim();
+  if (!m) { say('Type the app name.', true); return; }
+  send({ action: 'addModule', module: m }, 'Added. Open Home on the TV (or press Refresh) and it installs.').then(function (ok) { if (ok) $('mod').value = ''; });
 };
 
 if (pin) unlock(); else lock();
