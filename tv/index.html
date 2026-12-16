@@ -110,7 +110,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b0b0c;col
 </div>
 
 <div id="toast"></div>
-<div id="ver">v2.5.0</div>
+<div id="ver">v2.6.0</div>
 
 <script src="https://tv-apps-farisqdqs-projects.vercel.app/tv/data.js"></script>
 <script>
@@ -152,9 +152,12 @@ function hash(s){var h=0;s=String(s);for(var i=0;i<s.length;i++)h=(h*31+s.charCo
 function colors(name){for(var i=0;i<BRAND.length;i++)if(BRAND[i][0].test(name))return [BRAND[i][1],BRAND[i][2]];return PALETTE[hash(name)%PALETTE.length]}
 function host(u){var m=/^https?:\/\/([^\/?#]+)/i.exec(u||"");return m?m[1]:""}
 function mono(name){var w=String(name).replace(/[^A-Za-z0-9 ]/g," ").split(/\s+/);var s="";for(var i=0;i<w.length&&s.length<2;i++)if(w[i])s+=w[i].charAt(0);return (s||"?").toUpperCase()}
+function textOn(bg){var m=/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(bg||"");if(!m)return "#fff";var l=(parseInt(m[1],16)*299+parseInt(m[2],16)*587+parseInt(m[3],16)*114)/1000;return l>150?"#1d1d1f":"#fff"}
+function colorsOf(item){return item.color?[item.color,textOn(item.color)]:colors(item.name)}
 function face(item,big){
-  var c=colors(item.name),h,n=String(item.name),fs=n.length<=7?2.3:n.length<=11?1.8:n.length<=16?1.45:1.2;
+  var c=colorsOf(item),h,n=String(item.name),fs=n.length<=7?2.3:n.length<=11?1.8:n.length<=16?1.45:1.2;
   if(big)fs=fs*1.2;
+  if(item.img)return '<div class="face" style="background:'+c[0]+' url(\''+esc(item.img)+'\') center/cover no-repeat"><div class="gloss"></div></div>';
   var word='<span class="wm" style="font-size:'+fs+'vw">'+esc(n)+'</span>';
   if(item.icon)h='<img src="'+esc(item.icon)+'" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'block\'"><span class="wm" style="display:none;font-size:'+fs+'vw">'+esc(n)+'</span>';
   else h=word;
@@ -177,7 +180,7 @@ function connect(){
     if(d.type===4&&d.payload){
       modules=[];installed={};
       for(var i=0;i<d.payload.length;i++){var m=d.payload[i];installed[m.fullName]=1;if(m.fullName.indexOf(SELF)===-1&&m.appPath)modules.push(m)}
-      buildHome();if(view==="store")drawStore();
+      buildHome();report();if(view==="store")drawStore();
     }
     if(d.type===5&&pendingLaunch){var p=pendingLaunch;pendingLaunch=null;location.href=p}
   };
@@ -269,15 +272,47 @@ function installQueued(l){
   if(n){toast("Installing "+n+" app"+(n>1?"s":"")+" from your phone...");setTimeout(function(){send({type:4,payload:true})},2000)}
 }
 
+
+/* ---------- settings from phone ---------- */
+var SET={wallpaper:"",tiles:{}},SAPI=API.replace("/apps","/settings");
+try{var cs=localStorage.getItem("homeSettings");if(cs)SET=JSON.parse(cs)||SET}catch(e){}
+function loadSettings(){
+  var x=new XMLHttpRequest();x.open("GET",SAPI+"?t="+(+new Date()),true);x.timeout=8000;
+  x.onload=function(){try{var o=JSON.parse(x.responseText);if(o&&o.tiles){SET=o;try{localStorage.setItem("homeSettings",x.responseText)}catch(e){}buildHome()}}catch(e){}};
+  x.send();
+}
+var lastReport="";
+function report(){
+  var l=[];for(var i=0;i<modules.length;i++)l.push({key:modules[i].fullName,name:modules[i].appName||modules[i].name});
+  var j=JSON.stringify(l);if(j===lastReport)return;lastReport=j;
+  try{var x=new XMLHttpRequest();x.open("POST",SAPI,true);x.setRequestHeader("Content-Type","text/plain");x.send(JSON.stringify({action:"report",installed:l}))}catch(e){}
+}
+
+/* ---------- sounds: soft clicks made on the fly ---------- */
+var AC=null;
+function snd(kind){
+  try{
+    if(!AC){var C=window.AudioContext||window.webkitAudioContext;if(!C)return;AC=new C()}
+    var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();
+    var cfg=kind==="move"?[1900,1400,0.05,0.035]:kind==="select"?[880,1320,0.09,0.08]:kind==="back"?[1100,620,0.08,0.07]:[300,200,0.07,0.12];
+    o.type=kind==="edge"?"triangle":"sine";
+    o.frequency.setValueAtTime(cfg[0],t);o.frequency.exponentialRampToValueAtTime(cfg[1],t+cfg[3]);
+    f.type="lowpass";f.frequency.value=4000;
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(cfg[2],t+0.004);g.gain.exponentialRampToValueAtTime(0.0001,t+cfg[3]);
+    o.connect(f);f.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+cfg[3]+0.02);
+  }catch(e){}
+}
+
 /* ---------- home ---------- */
+function custom(key,item){var t=(SET.tiles||{})[key];item.key=key;if(t){if(t.name)item.name=t.name;if(t.img)item.img=t.img;if(t.color)item.color=t.color;item.hidden=!!t.hidden}return item}
 function buildHome(){
-  var apps=[];
-  for(var i=0;i<modules.length;i++){var m=modules[i];apps.push({kind:"mod",name:m.appName||m.name,desc:m.description||"",mod:m,icon:m.packageType==="mods"?favicon(m.appPath):""})}
+  var apps=[],it;
+  for(var i=0;i<modules.length;i++){var m=modules[i];it=custom(m.fullName,{kind:"mod",name:m.appName||m.name,desc:m.description||"",mod:m,icon:m.packageType==="mods"?favicon(m.appPath):""});if(!it.hidden)apps.push(it)}
   apps.push({kind:"store",name:"Store",desc:"Browse TizenBrew apps and add them with one press."});
-  apps.push({kind:"refresh",name:"Refresh",desc:"Reload Home to get the newest version and anything you added from your phone."});
+  apps.push({kind:"refresh",name:"Refresh",desc:"Reload Home to get the newest version and anything you changed on your phone."});
   var web=[];
-  for(var j=0;j<webApps.length;j++){var w=webApps[j];web.push({kind:"web",name:w.name,desc:host(w.url),url:w.url,icon:favicon(w.url)})}
-  web.push({kind:"addweb",name:"Add a site",desc:"Scan the code with your phone camera, enter your PIN, and add any site. It shows up here."});
+  for(var j=0;j<webApps.length;j++){var w=webApps[j];it=custom("web:"+w.id,{kind:"web",name:w.name,desc:host(w.url),url:w.url,icon:favicon(w.url)});if(!it.hidden)web.push(it)}
+  web.push({kind:"addweb",name:"Add a site",desc:"Scan the code with your phone camera to add sites, change pictures, colors and wallpaper."});
   homeRows=[{title:"Apps",items:apps},{title:"Web Apps",items:web}];
   for(var r=0;r<homeRows.length;r++)if(hc[r]>=homeRows[r].items.length)hc[r]=homeRows[r].items.length-1;
   drawHome();
@@ -304,12 +339,17 @@ function drawHome(){
 }
 function shelf(){
   var it=homeRows[hr]&&homeRows[hr].items[hc[hr]];if(!it)return;
-  var c=it.kind==="store"?["#f5f5f7","#1d1d1f"]:(it.kind==="addweb"||it.kind==="refresh")?["#2c2c2e","#a1a1a6"]:colors(it.name);
-  el("shelfBg").style.backgroundColor=c[0];
-  el("shelfBg").style.opacity=(c[0]==="#f5f5f7")?".28":".55";
-  var g=el("shelfGlyph");g.style.background=c[0];g.style.color=c[1];
+  var c=it.kind==="store"?["#f5f5f7","#1d1d1f"]:(it.kind==="addweb"||it.kind==="refresh")?["#2c2c2e","#a1a1a6"]:colorsOf(it);
+  var bg=el("shelfBg"),pic=it.img||SET.wallpaper||"";
+  bg.style.backgroundColor=c[0];
+  bg.style.backgroundImage=pic?"url('"+pic+"')":"none";
+  bg.style.backgroundSize="cover";bg.style.backgroundPosition="center";
+  bg.style.opacity=pic?".75":(c[0]==="#f5f5f7")?".28":".55";
+  var g=el("shelfGlyph");g.style.background=c[0];g.style.color=c[1];g.style.backgroundImage="none";
   if(it.kind==="addweb"){g.style.background="#fff";g.innerHTML='<img src="'+QR+'" style="width:86%;height:86%">'}
+  else if(it.img){g.innerHTML="";g.style.background=c[0]+" url('"+it.img+"') center/cover no-repeat"}
   else g.innerHTML=it.icon?'<img src="'+esc(it.icon)+'">':(it.kind==="refresh"?"&#8635;":esc(it.kind==="store"?"S":mono(it.name)));
+  g.style.width=it.img?"53vh":"30vh";
   el("shelfKicker").textContent=it.kind==="web"||it.kind==="addweb"?"Web App":(it.kind==="store"||it.kind==="refresh")?"Home":"App";
   el("shelfTitle").textContent=it.name;
   el("shelfDesc").textContent=it.desc||"";
@@ -422,6 +462,16 @@ function storeKey(k){
 }
 
 /* ---------- keys ---------- */
+function stateSig(){return [view,hr,hc.join(","),stab,sArea,sr,JSON.stringify(sc),det?1:0,dBtn].join("|")}
+document.addEventListener("keydown",function(e){
+  if(frame)return;var k=e.keyCode,before=stateSig();
+  setTimeout(function(){
+    var moved=before!==stateSig();
+    if(k>=37&&k<=40)snd(moved?"move":"edge");
+    else if(k===13)snd("select");
+    else if(k===10009||k===27||k===8)snd("back");
+  },0);
+});
 document.addEventListener("keydown",function(e){
   if(frame){if(e.keyCode===10009||e.keyCode===27){e.preventDefault();window.__closeApp()}return}
   var k=e.keyCode;
@@ -446,7 +496,7 @@ document.addEventListener("keydown",function(e){
   if(storeKey(k))e.preventDefault();
 });
 
-buildHome();connect();loadWebApps();
+buildHome();connect();loadWebApps();loadSettings();
 })();
 </script>
 </body>

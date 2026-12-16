@@ -2,122 +2,538 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TV Apps</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>TV Home</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#141313;color:#f3f1ee;font:16px/1.4 -apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-header{background:#e4002b;padding:16px 18px}
-header h1{margin:0;font-size:20px;font-weight:800}
-header p{margin:4px 0 0;font-size:13px;color:#ffd9df}
-main{padding:18px;max-width:560px;margin:0 auto}
-label{display:block;font-size:13px;color:#c8c4bf;margin:14px 0 6px}
-input{width:100%;padding:12px;border-radius:8px;border:1px solid #3b3836;background:#1f1d1c;color:#f3f1ee;font-size:16px}
-button{font:inherit;border:0;border-radius:8px;cursor:pointer}
-.add{margin-top:14px;width:100%;padding:13px;background:#1f9d49;color:#fff;font-weight:700}
-h2{font-size:15px;margin:28px 0 10px;color:#c8c4bf;font-weight:700}
-ul{list-style:none;margin:0;padding:0}
-li{display:flex;align-items:center;gap:8px;background:#1f1d1c;border-radius:8px;padding:10px 10px 10px 14px;margin-bottom:8px}
-li .t{flex:1;min-width:0}
-li b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-li small{display:block;color:#a9a5a0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-li button{background:#2a2827;color:#f3f1ee;padding:8px 10px}
-li button.x{background:#3a1b1f;color:#ff9aa8}
-#msg{min-height:20px;margin-top:10px;font-size:14px;color:#9fe0b4}
-#msg.err{color:#ff9aa8}
-.empty{color:#a9a5a0;font-size:14px}
-#pinbox{display:none}
+:root{
+  --bg:#f2f2f7;--group:#fff;--text:#000;--sub:#6c6c70;--sep:rgba(60,60,67,.29);
+  --blue:#007aff;--red:#ff3b30;--green:#34c759;--fill:#e5e5ea;--sheet:#f2f2f7;--scrim:rgba(0,0,0,.4);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#000;--group:#1c1c1e;--text:#fff;--sub:#98989f;--sep:rgba(84,84,88,.6);
+  --blue:#0a84ff;--red:#ff453a;--green:#30d158;--fill:#2c2c2e;--sheet:#1c1c1e;--scrim:rgba(0,0,0,.6)}
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.3 -apple-system,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:600px;margin:0 auto;padding:0 16px calc(40px + env(safe-area-inset-bottom))}
+h1{font-size:34px;font-weight:700;letter-spacing:.2px;margin:0;padding:calc(24px + env(safe-area-inset-top)) 4px 8px}
+h2{font-size:13px;font-weight:400;text-transform:uppercase;color:var(--sub);margin:28px 0 7px;padding:0 16px}
+.foot{font-size:13px;color:var(--sub);margin:7px 0 0;padding:0 16px}
+.group{background:var(--group);border-radius:10px;overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;padding:11px 16px;min-height:44px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep);transform:scaleY(.5);transform-origin:top}
+.row .grow{flex:1;min-width:0}
+.row .title{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .detail{display:block;font-size:13px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .detail.hid{color:var(--red)}
+.thumb{flex:none;width:96px;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:#2c2c2e;display:flex;align-items:center;justify-content:center;text-align:center;font-size:12px;font-weight:600;line-height:1.15;padding:4px;color:#fff}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb.big{width:120px}
+.btn{font:inherit;color:var(--blue);background:none;border:0;padding:8px 0 8px 6px;cursor:pointer;min-height:36px}
+.btn.red{color:var(--red)}
+.btn:disabled{opacity:.4}
+.btn.fill{background:var(--blue);color:#fff;border-radius:10px;padding:12px 16px;width:100%;font-weight:600}
+.acts{display:flex;align-items:center;gap:10px;flex:none}
+.acts .btn{padding:8px 0}
+.field{display:flex;align-items:center;gap:12px;padding:0 16px;min-height:44px;position:relative}
+.field+.field::before,.row+.field::before,.field+.row::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep);transform:scaleY(.5);transform-origin:top}
+.field label{flex:none;width:92px}
+.field input[type=text],.field input[type=url],.field input[type=password],.field input[type=tel],.field input:not([type]){flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;padding:11px 0;outline:none}
+input::placeholder{color:#8e8e93}
+.field.solo input{width:100%}
+.rowbtn{display:block;width:100%;text-align:left;font:inherit;color:var(--blue);background:none;border:0;padding:11px 16px;min-height:44px;cursor:pointer;position:relative}
+.rowbtn.red{color:var(--red)}
+.rowbtn+.rowbtn::before,.field+.rowbtn::before,.row+.rowbtn::before,.rowbtn+.field::before{content:"";position:absolute;top:0;left:16px;right:0;height:1px;background:var(--sep);transform:scaleY(.5);transform-origin:top}
+.rowbtn:disabled{opacity:.4}
+.empty{padding:12px 16px;color:var(--sub)}
+#msg{margin:14px 16px 0;font-size:15px;color:var(--sub);min-height:20px}
+#msg.err{color:var(--red)}
+.hidden{display:none!important}
+input[type=file]{display:none}
+/* switch */
+.sw{position:relative;width:51px;height:31px;flex:none}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:16px;background:#e9e9ea;transition:background .2s}
+@media (prefers-color-scheme:dark){.sw span{background:#39393d}}
+.sw span::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(0,0,0,.25);transition:transform .2s}
+.sw input:checked+span{background:var(--green)}
+.sw input:checked+span::after{transform:translateX(20px)}
+/* swatches */
+.swatches{display:flex;flex-wrap:wrap;gap:12px;padding:12px 16px}
+.sq{width:36px;height:36px;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;flex:none}
+.sq.none{background:var(--group);border:2px solid var(--sep)}
+.sq.none::after{content:"";position:absolute;left:3px;right:3px;top:50%;height:2px;background:var(--red);transform:rotate(-45deg)}
+.sq.on{box-shadow:0 0 0 2px var(--group),0 0 0 4px var(--blue)}
+/* sheet */
+#scrim{position:fixed;inset:0;background:var(--scrim);z-index:10}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:11;background:var(--sheet);border-radius:14px 14px 0 0;max-height:92vh;overflow:auto;-webkit-overflow-scrolling:touch}
+#sheet .inner{max-width:600px;margin:0 auto;padding:0 16px calc(24px + env(safe-area-inset-bottom))}
+.bar{display:flex;align-items:center;justify-content:space-between;padding:14px 0 6px}
+.bar b{font-weight:600}
+.bar .btn{padding:6px 0}
+.preview{display:flex;align-items:center;gap:14px;padding:12px 16px}
+.preview .acts{flex-direction:column;align-items:flex-start;gap:0}
 </style>
 </head>
 <body>
-<header><h1>TV Apps</h1><p>Sites and apps you add here show up on your TV's Home screen.</p></header>
 <main>
-  <div id="pinbox">
-    <label for="pin">PIN</label>
-    <input id="pin" inputmode="numeric" autocomplete="off">
-    <button class="add" id="pinok">Unlock</button>
-  </div>
-  <div id="editor" style="display:none">
-    <label for="name">Name</label>
-    <input id="name" placeholder="e.g. Pluto TV" autocomplete="off">
-    <label for="url">Link</label>
-    <input id="url" placeholder="pluto.tv" inputmode="url" autocomplete="off" autocapitalize="off">
-    <button class="add" id="add">Add site to TV</button>
+  <h1>TV Home</h1>
+
+  <section id="pinbox" class="hidden">
+    <h2>Unlock</h2>
+    <div class="group">
+      <div class="field"><label for="pin">PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter PIN"></div>
+      <button class="rowbtn" id="pinok">Unlock</button>
+    </div>
+  </section>
+
+  <div id="msg" role="status"></div>
+
+  <section id="editor" class="hidden">
+    <h2>Home screen</h2>
+    <div class="group">
+      <div class="preview">
+        <div class="thumb big" id="wpthumb"><span>No wallpaper</span></div>
+        <div class="acts">
+          <button class="btn" id="wpup">Upload photo</button>
+          <button class="btn red" id="wprm">Remove</button>
+        </div>
+      </div>
+      <div class="field"><label for="wplink">Link</label><input id="wplink" type="url" inputmode="url" placeholder="https://" autocomplete="off" autocapitalize="off"></div>
+      <button class="rowbtn" id="wpset">Use this link</button>
+    </div>
+    <p class="foot">Wallpaper shows behind your tiles on the TV.</p>
+    <input type="file" id="wpfile" accept="image/*">
+
+    <h2>Apps on your TV</h2>
+    <div class="group" id="tvlist"><div class="empty">Loading...</div></div>
+
+    <h2>Web apps</h2>
+    <div class="group" id="weblist"><div class="empty">Loading...</div></div>
+
+    <h2>Add a web app</h2>
+    <div class="group">
+      <div class="field"><label for="name">Name</label><input id="name" type="text" placeholder="Pluto TV" autocomplete="off"></div>
+      <div class="field"><label for="url">Link</label><input id="url" type="url" inputmode="url" placeholder="pluto.tv" autocomplete="off" autocapitalize="off"></div>
+      <button class="rowbtn" id="add">Add site to TV</button>
+    </div>
+
     <h2>Add a TizenBrew app by name</h2>
-    <label for="mod">npm name or GitHub user/repo</label>
-    <input id="mod" placeholder="@foxreis/tizentube  or  someone/their-repo" autocomplete="off" autocapitalize="off">
-    <button class="add" id="addmod">Add app to TV</button>
-  </div>
-  <div id="msg"></div>
-  <h2>On your TV</h2>
-  <ul id="list"><li class="empty">Loading...</li></ul>
+    <div class="group">
+      <div class="field solo"><input id="mod" type="text" placeholder="@foxreis/tizentube or user/repo" autocomplete="off" autocapitalize="off"></div>
+      <button class="rowbtn" id="addmod">Add app to TV</button>
+    </div>
+    <p class="foot">Use an npm name or a GitHub user/repo.</p>
+  </section>
 </main>
+
+<div id="scrim" class="hidden"></div>
+<div id="sheet" class="hidden" role="dialog" aria-modal="true">
+  <div class="inner">
+    <div class="bar"><button class="btn" id="shcancel">Cancel</button><b id="shtitle"></b><button class="btn" id="shsave"><b>Save</b></button></div>
+    <h2>Picture</h2>
+    <div class="group">
+      <div class="preview">
+        <div class="thumb big" id="shthumb"></div>
+        <div class="acts">
+          <button class="btn" id="shup">Upload photo</button>
+          <button class="btn red" id="shrm">Remove picture</button>
+        </div>
+      </div>
+      <div class="field"><label for="shlink">Link</label><input id="shlink" type="url" inputmode="url" placeholder="https://" autocomplete="off" autocapitalize="off"></div>
+      <button class="rowbtn" id="shlinkset">Use this link</button>
+    </div>
+    <h2>Name</h2>
+    <div class="group"><div class="field solo"><input id="shname" type="text" autocomplete="off"></div></div>
+    <h2>Color</h2>
+    <div class="group"><div class="swatches" id="swatches"></div></div>
+    <p class="foot">Shown when there is no picture.</p>
+    <h2>Visibility</h2>
+    <div class="group"><div class="row"><span class="grow">Hide from Home</span><label class="sw"><input type="checkbox" id="shhide"><span></span></label></div></div>
+    <input type="file" id="shfile" accept="image/*">
+  </div>
+</div>
+
 <script>
-var pin = '';
-try { pin = localStorage.getItem('tvpin') || ''; } catch (e) {}
-var $ = function (id) { return document.getElementById(id); };
+(function () {
+  'use strict';
+  var pin = '';
+  try { pin = localStorage.getItem('tvpin') || ''; } catch (e) {}
+  var $ = function (id) { return document.getElementById(id); };
+  var PRESETS = ['#ff3b30', '#ff9500', '#ffcc00', '#34c759', '#30b0c7', '#007aff', '#ff2d55', '#48484a'];
+  var apps = [];
+  var settings = { wallpaper: '', tiles: {}, tv: { installed: [] } };
+  var edit = null; // {key, orig, img, color, hidden}
+  var uploading = false;
 
-function say(t, bad) { $('msg').textContent = t; $('msg').className = bad ? 'err' : ''; }
+  function say(t, bad) { $('msg').textContent = t; $('msg').className = bad ? 'err' : ''; }
 
-function render(list) {
-  var ul = $('list'); ul.innerHTML = '';
-  if (!list.length) { ul.innerHTML = '<li class="empty">Nothing yet. Add a site above.</li>'; return; }
-  list.forEach(function (a, i) {
-    var li = document.createElement('li');
-    li.innerHTML = '<div class="t"><b></b><small></small></div>';
-    li.querySelector('b').textContent = a.name;
-    li.querySelector('small').textContent = a.kind === 'module' ? 'App: ' + a.module : a.url;
-    if (pin) {
-      [['↑', 'up', i > 0], ['↓', 'down', i < list.length - 1]].forEach(function (m) {
-        if (!m[2]) return;
-        var b = document.createElement('button'); b.textContent = m[0];
-        b.onclick = function () { send({ action: 'move', id: a.id, dir: m[1] }); };
-        li.appendChild(b);
-      });
-      var x = document.createElement('button'); x.className = 'x'; x.textContent = 'Remove';
-      x.onclick = function () { if (confirm('Remove ' + a.name + ' from the TV?')) send({ action: 'remove', id: a.id }, 'Removed.'); };
-      li.appendChild(x);
+  function lock() {
+    pin = '';
+    try { localStorage.removeItem('tvpin'); } catch (e) {}
+    closeSheet();
+    $('pinbox').classList.remove('hidden');
+    $('editor').classList.add('hidden');
+  }
+  function unlock() {
+    $('pinbox').classList.add('hidden');
+    $('editor').classList.remove('hidden');
+  }
+
+  function post(path, body) {
+    body.pin = pin;
+    return fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, d: d }; });
+      })
+      .then(function (res) {
+        if (!res.ok) {
+          var err = (res.d && res.d.error) || 'Something went wrong.';
+          say(err, true);
+          if (err === 'Wrong PIN') lock();
+          return null;
+        }
+        return res.d;
+      })
+      .catch(function () { say('No connection. Try again.', true); return null; });
+  }
+
+  function sendApps(body, ok) {
+    return post('/api/apps', body).then(function (d) {
+      if (d === null) return false;
+      if (Array.isArray(d)) { apps = d; renderAll(); }
+      if (ok) say(ok);
+      return true;
+    });
+  }
+
+  function luminance(hex) {
+    var n = parseInt(hex.slice(1), 16);
+    var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
+
+  function fillThumb(el, img, color, name) {
+    el.textContent = '';
+    el.style.background = '';
+    el.style.color = '';
+    if (img) {
+      var im = document.createElement('img');
+      im.alt = '';
+      im.src = img;
+      el.appendChild(im);
+      return;
     }
-    ul.appendChild(li);
-  });
-}
+    el.style.background = color || '#2c2c2e';
+    if (color && luminance(color) > 0.7) el.style.color = '#000';
+    var s = document.createElement('span');
+    s.textContent = name || '';
+    el.appendChild(s);
+  }
 
-function send(body, ok) {
-  body.pin = pin;
-  return fetch('/api/apps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-    .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
-    .then(function (res) {
-      if (!res.ok) { say(res.d.error || 'Something went wrong.', true); if (res.d.error === 'Wrong PIN') lock(); return false; }
-      render(res.d); if (ok) say(ok); return true;
+  function tileOf(key) {
+    var t = settings.tiles && settings.tiles[key];
+    return t || { img: '', name: '', color: '', hidden: false };
+  }
+
+  function makeRow(key, origName, sub) {
+    var t = tileOf(key);
+    var shown = t.name || origName;
+    var row = document.createElement('div');
+    row.className = 'row';
+    var th = document.createElement('div');
+    th.className = 'thumb';
+    fillThumb(th, t.img, t.color, shown);
+    var g = document.createElement('div');
+    g.className = 'grow';
+    var ti = document.createElement('span');
+    ti.className = 'title';
+    ti.textContent = shown;
+    g.appendChild(ti);
+    var d = document.createElement('span');
+    d.className = 'detail' + (t.hidden ? ' hid' : '');
+    d.textContent = t.hidden ? 'Hidden from Home' : (sub || '');
+    if (t.hidden || sub) g.appendChild(d);
+    var acts = document.createElement('div');
+    acts.className = 'acts';
+    var eb = document.createElement('button');
+    eb.className = 'btn';
+    eb.textContent = 'Edit';
+    eb.onclick = function () { openSheet(key, origName); };
+    acts.appendChild(eb);
+    row.appendChild(th);
+    row.appendChild(g);
+    row.appendChild(acts);
+    return { row: row, acts: acts };
+  }
+
+  function renderTv() {
+    var box = $('tvlist');
+    box.textContent = '';
+    var inst = (settings.tv && settings.tv.installed) || [];
+    if (!inst.length) {
+      var e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = 'Open Home on the TV once and your apps show up here';
+      box.appendChild(e);
+      return;
+    }
+    inst.forEach(function (a) { box.appendChild(makeRow(a.key, a.name, '').row); });
+  }
+
+  function renderWeb() {
+    var box = $('weblist');
+    box.textContent = '';
+    var sites = apps.filter(function (a) { return a.kind !== 'module'; });
+    if (!sites.length) {
+      var e = document.createElement('div');
+      e.className = 'empty';
+      e.textContent = 'No web apps yet.';
+      box.appendChild(e);
+      return;
+    }
+    sites.forEach(function (a, i) {
+      var r = makeRow('web:' + a.id, a.name, a.url);
+      if (i > 0) r.acts.appendChild(arrow('Up', '↑', a.id, 'up'));
+      if (i < sites.length - 1) r.acts.appendChild(arrow('Down', '↓', a.id, 'down'));
+      var x = document.createElement('button');
+      x.className = 'btn red';
+      x.textContent = 'Remove';
+      x.onclick = function () {
+        if (confirm('Remove ' + a.name + ' from the TV?')) sendApps({ action: 'remove', id: a.id }, 'Removed.');
+      };
+      r.acts.appendChild(x);
+      box.appendChild(r.row);
+    });
+  }
+
+  function arrow(label, ch, id, dir) {
+    var b = document.createElement('button');
+    b.className = 'btn';
+    b.textContent = ch;
+    b.setAttribute('aria-label', 'Move ' + label.toLowerCase());
+    b.onclick = function () { sendApps({ action: 'move', id: id, dir: dir }); };
+    return b;
+  }
+
+  function renderWall() {
+    var w = settings.wallpaper || '';
+    var th = $('wpthumb');
+    th.textContent = '';
+    th.style.background = '';
+    if (w) fillThumb(th, w, '', '');
+    else { th.style.background = 'var(--fill)'; th.style.color = 'var(--sub)'; var s = document.createElement('span'); s.textContent = 'No wallpaper'; th.appendChild(s); }
+    $('wprm').disabled = !w;
+  }
+
+  function renderAll() { renderWall(); renderTv(); renderWeb(); }
+
+  /* ---------- images ---------- */
+  function resizeToDataUrl(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var im = new Image();
+      im.onload = function () {
+        var w = im.naturalWidth, h = im.naturalHeight, max = 1280;
+        var s = Math.min(1, max / Math.max(w, h));
+        var cw = Math.max(1, Math.round(w * s)), ch = Math.max(1, Math.round(h * s));
+        var c = document.createElement('canvas');
+        c.width = cw; c.height = ch;
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(im, 0, 0, cw, ch);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL('image/jpeg', 0.85));
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); reject(new Error('bad image')); };
+      im.src = url;
+    });
+  }
+
+  function uploadFile(file) {
+    say('Uploading...');
+    return resizeToDataUrl(file).then(function (data) {
+      return post('/api/upload', { data: data });
+    }, function () { say('Could not read that photo.', true); return null; })
+      .then(function (d) {
+        if (!d) return '';
+        if (!d.url) { say('Upload failed.', true); return ''; }
+        say('');
+        return d.url;
+      });
+  }
+
+  function isHttps(u) { return /^https:\/\/\S+$/i.test(u); }
+
+  /* ---------- wallpaper ---------- */
+  function setWallpaper(img) {
+    return post('/api/settings', { action: 'wallpaper', img: img }).then(function (d) {
+      if (d === null) return;
+      settings.wallpaper = img;
+      renderWall();
+      say('Saved. Press Refresh on the TV to see it.');
+    });
+  }
+  $('wpup').onclick = function () { $('wpfile').click(); };
+  $('wpfile').onchange = function () {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (!f) return;
+    uploadFile(f).then(function (u) { if (u) setWallpaper(u); });
+  };
+  $('wpset').onclick = function () {
+    var u = $('wplink').value.trim();
+    if (!isHttps(u)) { say('Paste a link that starts with https://', true); return; }
+    setWallpaper(u).then(function () { $('wplink').value = ''; });
+  };
+  $('wprm').onclick = function () { setWallpaper(''); };
+
+  /* ---------- sheet ---------- */
+  function buildSwatches() {
+    var box = $('swatches');
+    box.textContent = '';
+    var none = document.createElement('button');
+    none.className = 'sq none';
+    none.setAttribute('aria-label', 'No color');
+    none.dataset.c = '';
+    box.appendChild(none);
+    PRESETS.forEach(function (c) {
+      var b = document.createElement('button');
+      b.className = 'sq';
+      b.style.background = c;
+      b.dataset.c = c;
+      b.setAttribute('aria-label', 'Color ' + c);
+      box.appendChild(b);
+    });
+    box.onclick = function (ev) {
+      var b = ev.target.closest ? ev.target.closest('.sq') : null;
+      if (!b || !edit) return;
+      edit.color = b.dataset.c;
+      paintSheet();
+    };
+  }
+
+  function paintSheet() {
+    var nm = $('shname').value.trim() || edit.orig;
+    fillThumb($('shthumb'), edit.img, edit.color, nm);
+    var sq = $('swatches').children;
+    for (var i = 0; i < sq.length; i++) {
+      sq[i].classList.toggle('on', sq[i].dataset.c === edit.color);
+    }
+    $('shrm').disabled = !edit.img;
+  }
+
+  function openSheet(key, orig) {
+    var t = tileOf(key);
+    edit = { key: key, orig: orig, img: t.img || '', color: t.color || '', hidden: !!t.hidden };
+    $('shtitle').textContent = orig;
+    $('shname').value = t.name || '';
+    $('shname').placeholder = orig;
+    $('shlink').value = '';
+    $('shhide').checked = edit.hidden;
+    paintSheet();
+    $('scrim').classList.remove('hidden');
+    $('sheet').classList.remove('hidden');
+    $('sheet').scrollTop = 0;
+  }
+  function closeSheet() {
+    edit = null;
+    $('scrim').classList.add('hidden');
+    $('sheet').classList.add('hidden');
+  }
+
+  $('scrim').onclick = closeSheet;
+  $('shcancel').onclick = closeSheet;
+  $('shname').oninput = function () { if (edit) paintSheet(); };
+  $('shup').onclick = function () { $('shfile').click(); };
+  $('shfile').onchange = function () {
+    var f = this.files && this.files[0];
+    this.value = '';
+    if (!f || !edit) return;
+    var cur = edit;
+    uploading = true;
+    uploadFile(f).then(function (u) {
+      uploading = false;
+      if (u && edit === cur) { edit.img = u; paintSheet(); }
+    });
+  };
+  $('shlinkset').onclick = function () {
+    var u = $('shlink').value.trim();
+    if (!isHttps(u)) { say('Paste a link that starts with https://', true); return; }
+    say('');
+    edit.img = u;
+    $('shlink').value = '';
+    paintSheet();
+  };
+  $('shrm').onclick = function () { edit.img = ''; paintSheet(); };
+  $('shhide').onchange = function () { if (edit) edit.hidden = this.checked; };
+
+  $('shsave').onclick = function () {
+    if (!edit) return;
+    if (uploading) { say('Wait for the upload to finish.', true); return; }
+    var e = edit;
+    var name = $('shname').value.trim();
+    if (name === e.orig) name = '';
+    post('/api/settings', {
+      action: 'tile', key: e.key,
+      img: e.img || '', name: name, color: e.color || '', hidden: !!$('shhide').checked
+    }).then(function (d) {
+      if (d === null) return;
+      settings.tiles = settings.tiles || {};
+      settings.tiles[e.key] = { img: e.img || '', name: name, color: e.color || '', hidden: !!$('shhide').checked };
+      closeSheet();
+      renderAll();
+      say('Saved. Press Refresh on the TV to see it.');
+    });
+  };
+
+  /* ---------- forms ---------- */
+  $('pinok').onclick = function () {
+    pin = $('pin').value.trim();
+    sendApps({ action: 'check' }).then(function (ok) {
+      if (ok) {
+        try { localStorage.setItem('tvpin', pin); } catch (e) {}
+        unlock(); say('');
+        $('pin').value = '';
+      }
+    });
+  };
+  $('add').onclick = function () {
+    var n = $('name').value.trim(), u = $('url').value.trim();
+    if (!n || !u) { say('Fill in a name and a link.', true); return; }
+    sendApps({ action: 'add', name: n, url: u }, 'Added. Press Refresh on the TV to see it.').then(function (ok) {
+      if (ok) { $('name').value = ''; $('url').value = ''; }
+    });
+  };
+  $('addmod').onclick = function () {
+    var m = $('mod').value.trim();
+    if (!m) { say('Type the app name.', true); return; }
+    sendApps({ action: 'addModule', module: m }, 'Added. Open Home on the TV (or press Refresh) and it installs.').then(function (ok) {
+      if (ok) $('mod').value = '';
+    });
+  };
+
+  /* ---------- load ---------- */
+  buildSwatches();
+  if (pin) unlock(); else lock();
+
+  fetch('/api/apps').then(function (r) { return r.json(); })
+    .then(function (l) { apps = Array.isArray(l) ? l : []; renderAll(); })
+    .catch(function () { say('Could not load the list.', true); renderAll(); });
+
+  fetch('/api/settings').then(function (r) { return r.json(); })
+    .then(function (s) {
+      settings = s || {};
+      if (!settings.tiles) settings.tiles = {};
+      if (!settings.tv) settings.tv = { installed: [] };
+      if (!settings.tv.installed) settings.tv.installed = [];
+      renderAll();
     })
-    .catch(function () { say('No connection. Try again.', true); return false; });
-}
-
-function lock() { pin = ''; try { localStorage.removeItem('tvpin'); } catch (e) {} $('pinbox').style.display = 'block'; $('editor').style.display = 'none'; }
-function unlock() { $('pinbox').style.display = 'none'; $('editor').style.display = 'block'; }
-
-$('pinok').onclick = function () {
-  pin = $('pin').value.trim();
-  send({ action: 'check' }).then(function (ok) {
-    if (ok) { try { localStorage.setItem('tvpin', pin); } catch (e) {} unlock(); say(''); }
-  });
-};
-$('add').onclick = function () {
-  var n = $('name').value.trim(), u = $('url').value.trim();
-  if (!n || !u) { say('Fill in a name and a link.', true); return; }
-  send({ action: 'add', name: n, url: u }, 'Added. Reopen the Store on the TV to see it.').then(function (ok) {
-    if (ok) { $('name').value = ''; $('url').value = ''; }
-  });
-};
-
-$('addmod').onclick = function () {
-  var m = $('mod').value.trim();
-  if (!m) { say('Type the app name.', true); return; }
-  send({ action: 'addModule', module: m }, 'Added. Open Home on the TV (or press Refresh) and it installs.').then(function (ok) { if (ok) $('mod').value = ''; });
-};
-
-if (pin) unlock(); else lock();
-fetch('/api/apps').then(function (r) { return r.json(); }).then(render).catch(function () { say('Could not load the list.', true); });
+    .catch(function () { renderAll(); });
+})();
 </script>
 </body>
 </html>
