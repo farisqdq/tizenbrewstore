@@ -41,6 +41,17 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&am
 function fmt(n){return n>=1000?(Math.round(n/100)/10)+"k":String(n)}
 function msg(t){el("msg").textContent=t}
 
+var leaving=false;
+function goHome(){
+  if(leaving)return;leaving=true;msg("Going back to TizenBrew...");
+  try{if(ws)ws.close()}catch(_){}
+  try{tizen.filesystem.resolve("wgt-package",function(d){location.href=d.toURI().replace(/\/$/,"")+"/tizenbrew-ui/dist/index.html"},function(){fallback()},"r");return}catch(_){}
+  fallback();
+}
+function fallback(){
+  if(history.length>1){history.back();return}
+  leaving=false;msg("Press the Home button to leave the store.");
+}
 function connect(){
   try{ws=new WebSocket("ws://127.0.0.1:8081")}catch(e){msg("Could not reach TizenBrew. Open the store from inside TizenBrew.");return}
   ws.onopen=function(){wsOk=true;send({type:4,payload:true});while(queue.length)ws.send(queue.shift())};
@@ -87,7 +98,7 @@ function add(){
 }
 document.addEventListener("keydown",function(e){
   var k=e.keyCode;
-  if(k===10009||k===8||k===27){e.preventDefault();try{if(ws)ws.close()}catch(_){}if(history.length>1)history.back();else{try{tizen.application.getCurrentApplication().exit()}catch(_){}}return}
+  if(k===10009||k===8||k===27){e.preventDefault();goHome();return}
   if(onTabs){
     if(k===37&&cat>0){cat--;idx=0;draw()}
     else if(k===39&&cat<CATS.length-1){cat++;idx=0;draw()}
